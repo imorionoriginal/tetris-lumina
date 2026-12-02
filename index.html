@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TETRIS LUMINA — Sinestetik Tetris</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Fullscreen Pure-GPU WebGL2 25,000–60,000+ Particle & Nebula Canvas -->
+  <canvas id="webgl-bg"></canvas>
+
+  <!-- Minimal Live Telemetry (Top Left) -->
+  <div id="perf-badge">
+    <span class="perf-dot"></span>25.000 GPU • 60 FPS
+  </div>
+
+  <!-- Whisper-Minimal Top-Right Controls -->
+  <nav class="top-controls" aria-label="Hızlı Kontroller">
+    <button id="btn-theme-cycle" class="pill-btn" title="Temayı Değiştir">
+      <span class="btn-dot"></span><span id="theme-name-hud">Derin Okyanus</span>
+    </button>
+    <button id="btn-mute" class="pill-btn icon-only" title="Sesi Aç / Kapat (M)" aria-label="Ses">🔊</button>
+    <button id="btn-pause" class="pill-btn" title="Ayarlar & Tuşlar (Esc)">⚙ Ayarlar</button>
+  </nav>
+
+  <!-- ZONE Active Floating Minimal Indicator -->
+  <div id="zone-active-banner">
+    <span class="zone-banner-title">Z O N E</span>
+    <span class="zone-sep">•</span>
+    <span id="zone-line-count">0 SATIR</span>
+  </div>
+
+  <!-- ==================== MINIMAL FLOATING GAMEPLAY HUD ==================== -->
+  <main id="game-hud">
+    <!-- Left Rail: Hold + Luminous ZONE Filament + Score -->
+    <aside class="side-rail left-rail">
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>HOLD</span>
+          <span id="hint-hold" class="hud-key">C</span>
+        </div>
+        <div class="mini-canvas-wrap">
+          <canvas id="hold-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="hud-block zone-block">
+        <div class="hud-label">
+          <span>ZONE</span>
+          <span id="hint-zone" class="hud-key">E</span>
+        </div>
+        <div class="zone-meter-row">
+          <div class="zone-filament-track" title="Satır temizleyerek ZONE enerjisi doldur">
+            <div id="zone-fill"></div>
+            <div class="zone-mark"></div>
+          </div>
+          <div class="zone-meta">
+            <div id="zone-percent">0%</div>
+            <button id="zone-trigger-btn">ŞARJ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-block stats-block">
+        <div class="mode-tag" id="mode-badge">YOLCULUK</div>
+        <div class="stat-row" id="timer-box" style="display:none;">
+          <span class="stat-k" id="timer-label">SÜRE</span>
+          <span class="stat-v" id="timer-val">2:00</span>
+        </div>
+        <div class="stat-row" id="special-box" style="display:none;">
+          <span class="stat-k" id="special-label">DURUM</span>
+          <span class="stat-v" id="special-val">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-k">SKOR</span>
+          <span class="stat-v big" id="score-val">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-k" id="best-label">REKOR</span>
+          <span class="stat-v dim" id="best-val">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Playfield -->
+    <section class="board-stage">
+      <canvas id="board-canvas"></canvas>
+      <div id="callout-container"></div>
+    </section>
+
+    <!-- Right Rail: 5-Piece Next Queue + Level / Lines -->
+    <aside class="side-rail right-rail">
+      <div class="hud-block">
+        <div class="hud-label">
+          <span>SIRADAKİ</span>
+          <span class="hud-key">×5</span>
+        </div>
+        <div class="mini-canvas-wrap">
+          <canvas id="next-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="hud-block stats-block compact-stats">
+        <div class="stat-row">
+          <span class="stat-k">SEVİYE</span>
+          <span class="stat-v" id="level-val">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-k">SATIR</span>
+          <span class="stat-v" id="lines-val">0</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== WEIGHTLESS MINIMAL TITLE SCREEN ==================== -->
+  <div id="title-overlay" class="overlay title-scrim active">
+    <div class="title-stage">
+      <div class="title-eyebrow">SİNESTETİK TETRİS DENEYİMİ</div>
+      <h1 class="hero-title">TETRIS <span>LUMINA</span></h1>
+
+      <!-- Minimal 2-Row Mode Selector (Classic + Tetris Effect + Originals) -->
+      <div class="mode-rack" role="tablist">
+        <div class="mode-bar">
+          <button class="mode-tab selected" data-mode="journey" data-desc="Her 10 satırda yeni görsel dünya, yeni müzik ve hızlanan tempo.">Yolculuk</button>
+          <button class="mode-tab" data-mode="noir" data-desc="Tetris Effect 1989 esintili saf siyah-beyaz monokrom sinema modu.">◐ Siyah Beyaz</button>
+          <button class="mode-tab" data-mode="sprint" data-desc="40 satırı olabilecek en hızlı sürede temizle — zamana karşı yarış!">40 Satır</button>
+          <button class="mode-tab" data-mode="master" data-desc="Anında 20G yerçekimi ve daralan kilit süresi — gerçek ustalar için.">Usta 20G</button>
+          <button class="mode-tab" data-mode="marathon" data-desc="Seçtiğin temada sınırsız yüksek skor ve ZONE komboları.">Maraton</button>
+        </div>
+        <div class="mode-bar">
+          <button class="mode-tab" data-mode="purify" data-desc="3 dakikada tahtadaki karanlık blokları arındır, dalgaları temizle!">Arınma</button>
+          <button class="mode-tab" data-mode="mystery" data-desc="Her 6 parçada rastgele sürpriz efekt: Ayna Dünya, 2× Skor, Kör Uçuş!">Gizem</button>
+          <button class="mode-tab" data-mode="countdown" data-desc="Sayaç sıfırlanınca hedef sütuna otomatik I-bloğu iner — Tetris kur!">Geri Sayım</button>
+          <button class="mode-tab" data-mode="overdrive" data-desc="Hızlı blok yerleştirdikçe 5× skor çarpanı ve müzik temposu coşar!">Hiper Akış</button>
+          <button class="mode-tab" data-mode="ultra" data-desc="2 dakikada T-Spin, Tetris ve ZONE ile maksimum skor!">Ultra 2 Dk</button>
+          <button class="mode-tab" data-mode="zen" data-desc="Oyun bitmez, stres yok — saf görsel ve işitsel meditasyon.">Zen</button>
+        </div>
+      </div>
+      <p id="mode-desc-text" class="mode-desc">Her 10 satırda yeni görsel dünya, yeni müzik ve hızlanan tempo.</p>
+
+      <!-- Minimal Primary & Secondary Actions -->
+      <div class="hero-actions">
+        <button id="btn-start-game" class="btn-hero">OYNA</button>
+        <button id="btn-open-keys" class="btn-ghost">⚙ Ayarlar & Tuş Atamaları</button>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Theme Selector -->
+    <div class="title-footer">
+      <div id="theme-pills" class="theme-pills"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TABBED MINIMAL SETTINGS & KEYBINDS MODAL ==================== -->
+  <div id="pause-overlay" class="overlay">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-kicker">TETRIS LUMINA</div>
+          <h2 id="settings-heading" class="sheet-title">Ayarlar</h2>
+        </div>
+        <button id="btn-close-sheet" class="pill-btn icon-only" title="Kapat (Esc)">✕</button>
+      </div>
+
+      <!-- 3-Tab Navigation -->
+      <div class="sheet-tabs" role="tablist">
+        <button class="sheet-tab active" data-tab="controls">Tuş Atamaları</button>
+        <button class="sheet-tab" data-tab="gameplay">Oynanış</button>
+        <button class="sheet-tab" data-tab="av">Görsel & Ses</button>
+      </div>
+
+      <!-- TAB 1: KEYBINDS -->
+      <div class="tab-pane active" data-pane="controls">
+        <div class="keybind-toolbar">
+          <span class="kb-tip">Değiştirmek istediğin tuşa tıkla • <b>Backspace</b> temizler</span>
+          <div class="kb-presets">
+            <button id="btn-preset-default" class="mini-pill">Standart</button>
+            <button id="btn-preset-wasd" class="mini-pill">WASD</button>
+          </div>
+        </div>
+        <div id="keybind-list" class="keybind-list"></div>
+      </div>
+
+      <!-- TAB 2: GAMEPLAY HANDLING -->
+      <div class="tab-pane" data-pane="gameplay">
+        <div class="settings-list">
+          <label class="s-row">
+            <span class="s-label">DAS <small>Kayma gecikmesi</small></span>
+            <div class="s-ctrl">
+              <input id="set-das" type="range" min="60" max="220" step="5" value="130" />
+              <span id="out-das" class="s-val">130 ms</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">ARR <small>Otomatik kayma hızı</small></span>
+            <div class="s-ctrl">
+              <input id="set-arr" type="range" min="0" max="60" step="2" value="22" />
+              <span id="out-arr" class="s-val">22 ms</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">SDF <small>Yumuşak düşürme hızı</small></span>
+            <div class="s-ctrl">
+              <input id="set-sdf" type="range" min="10" max="60" step="2" value="30" />
+              <span id="out-sdf" class="s-val">30×</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Akıcı Parça Kayması <small>Fluid motion</small></span>
+            <input id="set-fluid" type="checkbox" class="toggle" checked />
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Hayalet Parça <small>İniş önizlemesi</small></span>
+            <input id="set-ghost" type="checkbox" class="toggle" checked />
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 3: VISUALS & AUDIO -->
+      <div class="tab-pane" data-pane="av">
+        <div class="settings-list">
+          <label class="s-row">
+            <span class="s-label">Pure-GPU Partikül</span>
+            <select id="set-particles" class="s-select">
+              <option value="15000">15.000 (Hafif)</option>
+              <option value="25000" selected>25.000 (Önerilen)</option>
+              <option value="40000">40.000 (Ultra)</option>
+              <option value="60000">60.000 (Kozmik Maks.)</option>
+            </select>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Grafik Çözünürlüğü</span>
+            <select id="set-quality" class="s-select">
+              <option value="1.15">Ultra</option>
+              <option value="1.0" selected>Yüksek</option>
+              <option value="0.82">Dengeli (+FPS)</option>
+              <option value="0.65">Performans</option>
+            </select>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Müzik</span>
+            <div class="s-ctrl">
+              <input id="set-music" type="range" min="0" max="100" value="58" />
+              <span id="out-music" class="s-val">58%</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Efekt Sesleri (SFX)</span>
+            <div class="s-ctrl">
+              <input id="set-sfx" type="range" min="0" max="100" value="80" />
+              <span id="out-sfx" class="s-val">80%</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Efekt Şiddeti</span>
+            <div class="s-ctrl">
+              <input id="set-fx" type="range" min="40" max="150" value="100" />
+              <span id="out-fx" class="s-val">100%</span>
+            </div>
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Ekran Sarsıntısı & Yaylanma</span>
+            <input id="set-shake" type="checkbox" class="toggle" checked />
+          </label>
+
+          <label class="s-row">
+            <span class="s-label">Canlı FPS & Partikül Sayacı</span>
+            <input id="set-stats" type="checkbox" class="toggle" checked />
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="sheet-footer">
+        <button id="btn-resume" class="btn-hero small">DEVAM ET</button>
+        <div id="pause-game-actions" class="footer-sub-row">
+          <button id="btn-restart-pause" class="btn-ghost">↺ Yeniden Başla</button>
+          <button id="btn-menu-pause" class="btn-ghost">⌂ Ana Menü</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MINIMAL GAME OVER OVERLAY ==================== -->
+  <div id="gameover-overlay" class="overlay">
+    <div class="modal-sheet compact">
+      <div class="sheet-kicker">SONUÇ</div>
+      <h2 id="go-title" class="sheet-title" style="margin-bottom:4px;">OYUN BİTTİ</h2>
+      <div id="go-new-record" class="record-badge" style="display:none;">★ YENİ REKOR ★</div>
+
+      <div class="go-hero-score" id="go-score">0</div>
+
+      <div class="go-grid">
+        <div class="go-cell"><span>EN İYİ</span><strong id="go-best">0</strong></div>
+        <div class="go-cell"><span>SATIR</span><strong id="go-lines">0</strong></div>
+        <div class="go-cell"><span>SEVİYE</span><strong id="go-level">1</strong></div>
+        <div class="go-cell"><span>MAX COMBO</span><strong id="go-combo">×0</strong></div>
+      </div>
+
+      <div class="sheet-footer">
+        <button id="btn-retry" class="btn-hero small">TEKRAR OYNA</button>
+        <button id="btn-menu-go" class="btn-ghost" style="width:100%;">⌂ Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic script loading (works via file:// and http:// on Linux & Windows) -->
+  <script defer src="js/themes.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/webgl-fx.js"></script>
+  <script defer src="js/tetris-core.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
