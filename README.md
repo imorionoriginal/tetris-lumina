@@ -22,8 +22,8 @@ Oyunu indirip çevrimdışı da oynayabilirsin; harici bir kurulum, sunucu veya 
 - **Sinestetik Prosedürel Müzik (Web Audio API):** Her tema kendi müzik gamına, temposuna ve tınısına sahiptir. Yaptığınız her hareket, döndürme, sert düşürme ve satır temizleme şarkının gamına uyumlu notalar üretir.
 - **ZONE Mekaniği:** Satır temizleyerek ZONE enerjisini doldurun (`%25+`), `E` veya `Enter` ile zamanı durdurun! Temizlediğiniz satırlar altın barlar olarak altta birikir; ZONE bittiğinde **OCTRIS (8), DECAGRIS (10), DODECATRIS (12), ULTIMATRIS (16+)** süpernova patlaması gerçekleşir.
 - **Profesyonel Oynanış Hissi:** Resmi SRS döndürme & duvar tekmeleri (Wall Kicks), 180° döndürme, 7-Bag dağıtıcı, T-Spin / Mini T-Spin, Back-to-Back, Combo, Perfect Clear, ayarlanabilir **DAS / ARR**, yaylı tahta tepkisi (Board Bounce) ve **Gamepad** desteği.
-- **5 Görsel-İşitsel Dünya:** *Derin Okyanus*, *Yıldız Tozu*, *Sakura Gecesi*, *Güneş Fırtınası*, *Neon Matris*.
-- **4 Oyun Modu:** *Yolculuk (Journey)*, *Maraton*, *Zen / Rahatlama*, *Ultra (2 Dakika)*.
+- **12 Görsel-İşitsel Dünya:** *Derin Okyanus*, *Yıldız Tozu*, *Sakura Gecesi*, *Güneş Tutulması*, *Dijital Yağmur*, *Siyah Beyaz*, *Kuzey Işıkları*, *Büyülü Orman*, *Çöl Piramitleri*, *Retro 1984*, *Kara Delik*, *Altın Mandala*.
+- **11 Oyun Modu:** *Yolculuk*, *Siyah Beyaz*, *40 Satır*, *Usta 20G*, *Maraton*, *Arınma*, *Gizem*, *Geri Sayım*, *Hiper Akış*, *Ultra (2 Dakika)*, *Zen*.
 
 ## 🎮 Kontroller
 
